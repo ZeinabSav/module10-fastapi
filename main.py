@@ -1,19 +1,23 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
+from pydantic import BaseModel
 
 from database import Base, engine, get_db
-
 from models.user import User
 from models.calculation import Calculation
 
-from schemas.user import UserCreate, UserRead
+from schemas.user import UserCreate
 from schemas.calculation import (
     CalculationCreate,
     CalculationRead,
     CalculationType
 )
 
-from security import hash_password
+from security import (
+    hash_password,
+    verify_password,
+    create_token
+)
 
 app = FastAPI()
 
@@ -25,29 +29,89 @@ def root():
     return {"message": "Module 10 API Running"}
 
 
-@app.post("/users", response_model=UserRead)
+@app.post("/users")
 def create_user(
     user: UserCreate,
     db: Session = Depends(get_db)
 ):
-    new_user = User(
-        username=user.username,
-        email=user.email,
-        password_hash=hash_password(user.password)
-    )
+
+    existing_email = db.query(User).filter(
+        User.email == user.email
+    ).first()
+
+    if existing_email:
+        raise HTTPException(
+            status_code=400,
+            detail="Email already exists"
+        )
+
+    
+
+   new_user = User(
+    username=user.email,
+    email=user.email,
+    password_hash=hash_password(user.password)
+)
 
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
 
-    return new_user
+    token = create_token(user.email)
+
+    return {
+        "message": "Registration successful",
+        "token": token
+    }
 
 
-@app.post("/calculations", response_model=CalculationRead)
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+@app.post("/users/login")
+def login_user(
+    login: LoginRequest,
+    db: Session = Depends(get_db)
+):
+
+    user = db.query(User).filter(
+        User.email == login.email
+    ).first()
+
+    if not user:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid credentials"
+        )
+
+    if not verify_password(
+        login.password,
+        user.password_hash
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid credentials"
+        )
+
+    token = create_token(user.email)
+
+    return {
+        "message": "Login successful",
+        "token": token
+    }
+
+
+@app.post(
+    "/calculations",
+    response_model=CalculationRead
+)
 def create_calculation(
     calculation: CalculationCreate,
     db: Session = Depends(get_db)
 ):
+
     if calculation.type == CalculationType.ADD:
         result = calculation.a + calculation.b
 
@@ -74,7 +138,10 @@ def create_calculation(
     return new_calculation
 
 
-@app.get("/calculations", response_model=list[CalculationRead])
+@app.get(
+    "/calculations",
+    response_model=list[CalculationRead]
+)
 def get_calculations(
     db: Session = Depends(get_db)
 ):
