@@ -34,7 +34,6 @@ def create_user(
     user: UserCreate,
     db: Session = Depends(get_db)
 ):
-
     existing_email = db.query(User).filter(
         User.email == user.email
     ).first()
@@ -45,13 +44,11 @@ def create_user(
             detail="Email already exists"
         )
 
-    
-
-   new_user = User(
-    username=user.email,
-    email=user.email,
-    password_hash=hash_password(user.password)
-)
+    new_user = User(
+        username=user.email,
+        email=user.email,
+        password_hash=hash_password(user.password)
+    )
 
     db.add(new_user)
     db.commit()
@@ -75,7 +72,6 @@ def login_user(
     login: LoginRequest,
     db: Session = Depends(get_db)
 ):
-
     user = db.query(User).filter(
         User.email == login.email
     ).first()
@@ -103,6 +99,7 @@ def login_user(
     }
 
 
+# ADD
 @app.post(
     "/calculations",
     response_model=CalculationRead
@@ -122,6 +119,12 @@ def create_calculation(
         result = calculation.a * calculation.b
 
     else:
+        if calculation.b == 0:
+            raise HTTPException(
+                status_code=400,
+                detail="Cannot divide by zero"
+            )
+
         result = calculation.a / calculation.b
 
     new_calculation = Calculation(
@@ -138,6 +141,7 @@ def create_calculation(
     return new_calculation
 
 
+# BROWSE
 @app.get(
     "/calculations",
     response_model=list[CalculationRead]
@@ -148,6 +152,7 @@ def get_calculations(
     return db.query(Calculation).all()
 
 
+# READ
 @app.get(
     "/calculations/{calculation_id}",
     response_model=CalculationRead
@@ -156,11 +161,70 @@ def get_calculation(
     calculation_id: int,
     db: Session = Depends(get_db)
 ):
-    return db.query(Calculation).filter(
+    calculation = db.query(Calculation).filter(
         Calculation.id == calculation_id
     ).first()
 
+    if not calculation:
+        raise HTTPException(
+            status_code=404,
+            detail="Calculation not found"
+        )
 
+    return calculation
+
+
+# EDIT
+@app.put(
+    "/calculations/{calculation_id}",
+    response_model=CalculationRead
+)
+def update_calculation(
+    calculation_id: int,
+    updated: CalculationCreate,
+    db: Session = Depends(get_db)
+):
+
+    calculation = db.query(Calculation).filter(
+        Calculation.id == calculation_id
+    ).first()
+
+    if not calculation:
+        raise HTTPException(
+            status_code=404,
+            detail="Calculation not found"
+        )
+
+    if updated.type == CalculationType.ADD:
+        result = updated.a + updated.b
+
+    elif updated.type == CalculationType.SUB:
+        result = updated.a - updated.b
+
+    elif updated.type == CalculationType.MULTIPLY:
+        result = updated.a * updated.b
+
+    else:
+        if updated.b == 0:
+            raise HTTPException(
+                status_code=400,
+                detail="Cannot divide by zero"
+            )
+
+        result = updated.a / updated.b
+
+    calculation.a = updated.a
+    calculation.b = updated.b
+    calculation.type = updated.type
+    calculation.result = result
+
+    db.commit()
+    db.refresh(calculation)
+
+    return calculation
+
+
+# DELETE
 @app.delete("/calculations/{calculation_id}")
 def delete_calculation(
     calculation_id: int,
@@ -170,8 +234,15 @@ def delete_calculation(
         Calculation.id == calculation_id
     ).first()
 
-    if calculation:
-        db.delete(calculation)
-        db.commit()
+    if not calculation:
+        raise HTTPException(
+            status_code=404,
+            detail="Calculation not found"
+        )
 
-    return {"message": "Calculation deleted"}
+    db.delete(calculation)
+    db.commit()
+
+    return {
+        "message": "Calculation deleted"
+    }
