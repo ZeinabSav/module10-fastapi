@@ -52,3 +52,5 @@ Example:
 
 Running the Application
 uvicorn main:app --reload
+Docker Hub Repository
+Docker Hub deployment not configured for this project.
