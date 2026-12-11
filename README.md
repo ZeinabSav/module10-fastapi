@@ -53,7 +53,7 @@ Example:
 Running the Application
 uvicorn main:app --reload
 Docker Hub Repository
-Docker deployment was planned for future enhancement.
+https://hub.docker.com/r/zsavane/module10-fastapi
 Front-End Usage
 The application can be tested through FastAPI Swagger UI at:
 
