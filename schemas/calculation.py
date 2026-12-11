@@ -7,6 +7,8 @@ class CalculationType(str, Enum):
     SUB = "Sub"
     MULTIPLY = "Multiply"
     DIVIDE = "Divide"
+    POWER = "Power"
+    MODULUS = "Modulus"
 
 
 class CalculationCreate(BaseModel):
@@ -18,6 +20,10 @@ class CalculationCreate(BaseModel):
     def validate_division(self):
         if self.type == CalculationType.DIVIDE and self.b == 0:
             raise ValueError("Division by zero is not allowed")
+
+        if self.type == CalculationType.MODULUS and self.b == 0:
+            raise ValueError("Modulus by zero is not allowed")
+
         return self
 
 

@@ -99,7 +99,6 @@ def login_user(
     }
 
 
-# ADD
 @app.post(
     "/calculations",
     response_model=CalculationRead
@@ -118,14 +117,24 @@ def create_calculation(
     elif calculation.type == CalculationType.MULTIPLY:
         result = calculation.a * calculation.b
 
-    else:
+    elif calculation.type == CalculationType.DIVIDE:
         if calculation.b == 0:
             raise HTTPException(
                 status_code=400,
                 detail="Cannot divide by zero"
             )
-
         result = calculation.a / calculation.b
+
+    elif calculation.type == CalculationType.POWER:
+        result = calculation.a ** calculation.b
+
+    elif calculation.type == CalculationType.MODULUS:
+        if calculation.b == 0:
+            raise HTTPException(
+                status_code=400,
+                detail="Cannot modulus by zero"
+            )
+        result = calculation.a % calculation.b
 
     new_calculation = Calculation(
         a=calculation.a,
@@ -139,8 +148,6 @@ def create_calculation(
     db.refresh(new_calculation)
 
     return new_calculation
-
-
 # BROWSE
 @app.get(
     "/calculations",
@@ -172,9 +179,6 @@ def get_calculation(
         )
 
     return calculation
-
-
-# EDIT
 @app.put(
     "/calculations/{calculation_id}",
     response_model=CalculationRead
@@ -204,14 +208,24 @@ def update_calculation(
     elif updated.type == CalculationType.MULTIPLY:
         result = updated.a * updated.b
 
-    else:
+    elif updated.type == CalculationType.DIVIDE:
         if updated.b == 0:
             raise HTTPException(
                 status_code=400,
                 detail="Cannot divide by zero"
             )
-
         result = updated.a / updated.b
+
+    elif updated.type == CalculationType.POWER:
+        result = updated.a ** updated.b
+
+    elif updated.type == CalculationType.MODULUS:
+        if updated.b == 0:
+            raise HTTPException(
+                status_code=400,
+                detail="Cannot modulus by zero"
+            )
+        result = updated.a % updated.b
 
     calculation.a = updated.a
     calculation.b = updated.b
@@ -222,6 +236,7 @@ def update_calculation(
     db.refresh(calculation)
 
     return calculation
+
 
 
 # DELETE

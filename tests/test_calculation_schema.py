@@ -14,13 +14,12 @@ def test_valid_calculation():
     assert calc.a == 10
     assert calc.b == 2
 
-
 def test_invalid_type():
     with pytest.raises(ValidationError):
         CalculationCreate(
             a=10,
             b=5,
-            type="Power"
+            type="InvalidOperation"
         )
 
 

@@ -19,3 +19,14 @@ def test_multiply():
 def test_divide():
     op = CalculationFactory.get_operation("Divide")
     assert op.calculate(10, 2) == 5
+from calculation_factory import Power, Modulus
+
+
+def test_power():
+    operation = Power()
+    assert operation.calculate(2, 3) == 8
+
+
+def test_modulus():
+    operation = Modulus()
+    assert operation.calculate(10, 3) == 1

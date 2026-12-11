@@ -20,6 +20,20 @@ class Divide:
         return a / b
 
 
+# NEW
+class Power:
+    def calculate(self, a, b):
+        return a ** b
+
+
+# NEW
+class Modulus:
+    def calculate(self, a, b):
+        if b == 0:
+            raise ValueError("Modulus by zero")
+        return a % b
+
+
 class CalculationFactory:
 
     @staticmethod
@@ -29,7 +43,9 @@ class CalculationFactory:
             "Add": Add(),
             "Sub": Sub(),
             "Multiply": Multiply(),
-            "Divide": Divide()
+            "Divide": Divide(),
+            "Power": Power(),      # NEW
+            "Modulus": Modulus()   # NEW
         }
 
         return operations[operation_type]

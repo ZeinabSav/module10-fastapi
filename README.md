@@ -36,3 +36,19 @@ For this assignment, I implemented BREAD functionality for calculations using Fa
 
 Repository
 https://github.com/ZeinabSav/module10-fastapi
+
+New Feature
+Added two new calculator operations:
+
+Power
+Example:
+
+2 ^ 3 = 8
+
+Modulus
+Example:
+
+10 % 3 = 1
+
+Running the Application
+uvicorn main:app --reload
