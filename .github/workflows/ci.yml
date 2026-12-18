@@ -10,12 +10,34 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - run: pip install -r requirements.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
 
-      - run: pytest
+      - name: Install Playwright browser
+        run: python -m playwright install --with-deps chromium
+
+      - name: Start FastAPI server
+        run: |
+          python -m uvicorn main:app --host 127.0.0.1 --port 8000 > server.log 2>&1 &
+          for i in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8000/calculator > /dev/null; then
+              echo "FastAPI is ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat server.log
+          exit 1
+
+      - name: Run tests
+        run: python -m pytest
