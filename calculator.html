@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FastAPI Calculator</title>
+<style>
+body {font-family: Arial, sans-serif; background:#f4f4f4; padding:30px;}
+main {background:white; max-width:430px; margin:auto; padding:24px; border-radius:12px; box-shadow:0 3px 14px #ddd;}
+label {display:block; margin-top:14px;} input, select, button {display:block; width:100%; padding:10px; margin-top:5px; box-sizing:border-box; font-size:16px;}
+button {background:#1269bd; color:white; border:0; border-radius:6px; margin-top:20px; cursor:pointer;}
+#result {margin-top:20px;}
+</style>
+</head>
+<body>
+<main>
+<h1>FastAPI Calculator</h1>
+<label for="a">First Number:</label>
+<input type="number" id="a" step="any">
+<label for="b">Second Number:</label>
+<input type="number" id="b" step="any">
+<label for="operation">Operation:</label>
+<select id="operation">
+<option value="Add">Add</option>
+<option value="Sub">Subtract</option>
+<option value="Multiply">Multiply</option>
+<option value="Divide">Divide</option>
+<option value="Power">Power</option>
+<option value="Modulus">Modulus</option>
+</select>
+<button type="button" id="calculate">Calculate</button>
+<p id="result" role="status" aria-live="polite">Result:</p>
+</main>
+<script>
+document.getElementById('calculate').addEventListener('click', async () => {
+  const output = document.getElementById('result');
+  const av = document.getElementById('a').value;
+  const bv = document.getElementById('b').value;
+  const type = document.getElementById('operation').value;
+  if (av === '' || bv === '') { output.textContent = 'Please enter both numbers.'; return; }
+  const a = Number(av), b = Number(bv);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) { output.textContent = 'Please enter valid numbers.'; return; }
+  if ((type === 'Divide' || type === 'Modulus') && b === 0) { output.textContent = 'Cannot divide or modulus by zero.'; return; }
+  try {
+    const response = await fetch('/calculations', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({a,b,type})});
+    const data = await response.json();
+    output.textContent = response.ok ? 'Result: ' + data.result : 'Error: ' + JSON.stringify(data.detail);
+  } catch (err) { output.textContent = 'Unable to connect to the API.'; }
+});
+</script>
+</body>
+</html>

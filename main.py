@@ -261,3 +261,12 @@ def delete_calculation(
     return {
         "message": "Calculation deleted"
     }
+
+
+from pathlib import Path
+from fastapi.responses import FileResponse
+
+@app.get("/calculator")
+def calculator_page():
+    html_file = Path(__file__).resolve().parent / "calculator.html"
+    return FileResponse(html_file, media_type="text/html")
